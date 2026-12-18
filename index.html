@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bro Pump Home Blueprint v3</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --border: #263349;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 128px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+    .header-row {
+      max-width: 1080px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 1.15rem; }
+    .sub { color: var(--muted); font-size: 0.8rem; }
+    .header-badges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      background: var(--accent-soft); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+    }
+    main { max-width: 1080px; margin: 0 auto; padding: 16px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+    }
+    .tab.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; background: var(--card); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 12px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .week-select, .search-input, .month-select {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 10px; border-radius: 8px; font-size: 0.84rem;
+    }
+    .search-input { min-width: 170px; }
+    .grid-rules {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+      margin-bottom: 16px;
+    }
+    .rule {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    }
+    .rule b { color: #34d399; display: block; font-size: 0.82rem; margin-bottom: 4px; }
+    .rule span { color: var(--muted); font-size: 0.84rem; line-height: 1.35; }
+    .day-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      margin-bottom: 16px; overflow: hidden;
+    }
+    .day-head {
+      padding: 12px 16px; background: var(--card-2); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .day-title { font-weight: 700; font-size: 1rem; }
+    .day-meta { color: var(--muted); font-size: 0.82rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; }
+    th, td {
+      text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border);
+      font-size: 0.84rem; vertical-align: middle;
+    }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    tr.done { opacity: 0.6; background: rgba(16, 185, 129, 0.04); }
+    tr.today-row { background: rgba(16, 185, 129, 0.1); }
+    .chk { width: 19px; height: 19px; accent-color: var(--accent); cursor: pointer; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem;
+      background: var(--card-2); color: #cbd5e1; border: 1px solid var(--border);
+    }
+    .badge.work { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+    .badge.rest { background: rgba(148, 163, 184, 0.12); color: #94a3b8; }
+    .badge.today { background: #10b981; color: #052e16; font-weight: 700; margin-left: 6px; }
+    .note-input {
+      width: 170px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 8px; font-size: 0.8rem;
+    }
+    .cal-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    }
+    .stat-val { font-size: 1.3rem; font-weight: 800; color: #34d399; }
+    .stat-lbl { font-size: 0.78rem; color: var(--muted); }
+    .timer-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); padding: 10px 16px;
+    }
+    .timer-inner {
+      max-width: 1080px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .clock { font-variant-numeric: tabular-nums; font-size: 1.35rem; font-weight: 800; color: #34d399; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button.act {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 0.82rem; cursor: pointer;
+    }
+    button.act.primary { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .progress-txt { font-size: 0.84rem; color: var(--muted); }
+    .prog-focus { color: #34d399; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <div>
+        <h1>Bro Pump Home Blueprint v3</h1>
+        <div class="sub">12-Week Blueprint + Daily Calendar Checklist (Dec 19, 2026 – Dec 31, 2028)</div>
+      </div>
+      <div class="header-badges">
+        <div class="pill" id="weekPill">Week 1</div>
+        <div class="pill">60–90s Rest</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid-rules">
+      <div class="rule"><b>Sets &amp; Frequency</b><span>3–4 sets per exercise. 3-day beginner (Mon/Wed/Fri) or 5-day growth (Mon–Fri).</span></div>
+      <div class="rule"><b>Effort / Reps</b><span>Early sets: 1–2 RIR (close to failure). Final set: true failure (effort over fixed count).</span></div>
+      <div class="rule"><b>Weekly Progression</b><span>Change ONE variable each week: books, tempo, reps, rest, or harder variation.</span></div>
+      <div class="rule"><b>Calendar Range</b><span>Every day logged from Dec 19, 2026 through Dec 31, 2028 (saved locally).</span></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-view="3day">3-Day Beginner Split</button>
+      <button class="tab" data-view="5day">5-Day Growth Split</button>
+      <button class="tab" data-view="category">By Muscle Category</button>
+      <button class="tab" data-view="calendar">Calendar Checklist (2026–2028)</button>
+    </div>
+
+    <div id="toolbarArea"></div>
+    <div id="content"></div>
+  </main>
+
+  <div class="timer-bar">
+    <div class="timer-inner">
+      <div>
+        <div class="sub">Rest Timer</div>
+        <div class="clock" id="clock">01:00</div>
+      </div>
+      <div class="btn-row">
+        <button class="act" data-sec="60">60s</button>
+        <button class="act" data-sec="90">90s</button>
+        <button class="act primary" id="toggleTimer">Start</button>
+        <button class="act" id="resetTimer">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EXERCISES = {
+      deficitPush: { id: "deficitPush", cat: "Chest", name: "Deficit Push-Up", sets: "3–4 sets", reps: "Effort (1–2 RIR; last to failure)", tempo: "2s down, 1s pause, controlled up", gear: "Books or sturdy chairs" },
+      tempoPush: { id: "tempoPush", cat: "Chest", name: "Slow Tempo Push-Up", sets: "3–4 sets", reps: "Effort (~10+ burn; last to failure)", tempo: "4s down, 1s pause, 2s up", gear: "Floor (+ backpack if easy)" },
+      backpackPress: { id: "backpackPress", cat: "Chest", name: "Backpack Plate Press", sets: "3–4 sets", reps: "Effort (1s squeeze at top)", tempo: "Controlled press + 1s hold", gear: "Loaded backpack" },
+      pikePush: { id: "pikePush", cat: "Shoulders", name: "Pike Push-Up", sets: "3–4 sets", reps: "Effort (last to failure)", tempo: "2–3s down, 1s pause, up", gear: "Floor (feet on chair if easy)" },
+      lateralRaise: { id: "lateralRaise", cat: "Shoulders", name: "Water Bottle Lateral Raise", sets: "3–4 sets", reps: "20–40 slow reps (last past failure)", tempo: "Slow raise, 1s hold, slow lower", gear: "2 heavy water bottles" },
+      backpackRow: { id: "backpackRow", cat: "Back", name: "Backpack Row", sets: "3–4 sets", reps: "Effort (last to failure)", tempo: "Pull + squeeze shoulder blades", gear: "Backpack + heavy books" },
+      snowAngels: { id: "snowAngels", cat: "Back", name: "Reverse Snow Angels", sets: "3–4 sets", reps: "Slow reps to true failure", tempo: "Slow sweep overhead & back", gear: "Floor" },
+      splitSquat: { id: "splitSquat", cat: "Legs", name: "Bulgarian Split Squat", sets: "3–4 sets / leg", reps: "Effort per leg (last to failure)", tempo: "2s down, no pause, drive up", gear: "Chair/couch (+ pack/bottles)" },
+      tempoSquat: { id: "tempoSquat", cat: "Legs", name: "Tempo Squat", sets: "3–4 sets", reps: "Effort (~15+ burn; last to failure)", tempo: "4s down, 2s pause, 2s up", gear: "Bodyweight" },
+      wallSit: { id: "wallSit", cat: "Legs", name: "Wall Sit", sets: "3–4 sets", reps: "Hold to true failure (~45–90s+)", tempo: "Isometric thighs parallel", gear: "Wall" },
+      hollowHold: { id: "hollowHold", cat: "Abs", name: "Hollow Body Hold", sets: "3–4 sets", reps: "Hold to failure", tempo: "Lower back flat, braced", gear: "Floor" },
+      reverseCrunch: { id: "reverseCrunch", cat: "Abs", name: "Reverse Crunch", sets: "3–4 sets", reps: "Effort (last to failure)", tempo: "Curl pelvis up, slow lower", gear: "Floor" },
+      backpackCurl: { id: "backpackCurl", cat: "Arms", name: "Backpack Curl", sets: "3–4 sets", reps: "Effort (last to failure)", tempo: "Slow lower, hard top squeeze", gear: "Loaded backpack" },
+      tricepExt: { id: "tricepExt", cat: "Arms", name: "Overhead Backpack Triceps Ext.", sets: "3–4 sets", reps: "Effort (last to failure)", tempo: "Slow stretch down, extend", gear: "Backpack by 1 strap" },
+      bottleFinisher: { id: "bottleFinisher", cat: "Arms", name: "Water Bottle Curl Finisher", sets: "1 brutal set", reps: "Max reps to failure (pump)", tempo: "Fast full-ROM curls", gear: "2 heavy water bottles" }
+    };
+
+    const SPLITS = {
+      "3day": [
+        { title: "Monday — Push (Chest, Shoulders, Triceps)", meta: "Month 1 Beginner", items: ["deficitPush", "tempoPush", "backpackPress", "pikePush", "lateralRaise", "tricepExt"] },
+        { title: "Wednesday — Pull (Back, Biceps)", meta: "Month 1 Beginner", items: ["backpackRow", "snowAngels", "backpackCurl", "bottleFinisher"] },
+        { title: "Friday — Legs & Abs", meta: "Month 1 Beginner", items: ["splitSquat", "tempoSquat", "wallSit", "hollowHold", "reverseCrunch"] }
+      ],
+      "5day": [
+        { title: "Monday — Chest & Triceps", meta: "Growth Split", items: ["deficitPush", "tempoPush", "backpackPress", "tricepExt"] },
+        { title: "Tuesday — Back & Biceps", meta: "Growth Split", items: ["backpackRow", "snowAngels", "backpackCurl", "bottleFinisher"] },
+        { title: "Wednesday — Legs", meta: "Growth Split", items: ["splitSquat", "tempoSquat", "wallSit"] },
+        { title: "Thursday — Shoulders & Abs", meta: "Growth Split", items: ["pikePush", "lateralRaise", "hollowHold", "reverseCrunch"] },
+        { title: "Friday — Arms Focus", meta: "Growth Split", items: ["backpackCurl", "tricepExt", "bottleFinisher"] }
+      ]
+    };
+
+    const PROG_HINTS = [
+      "Baseline: nail form & tempo cues",
+      "+1–2 reps on final set",
+      "Add 1 book / heavier bottles",
+      "Slow lowering phase by +1s",
+      "Trim rest to ~60s on accessories",
+      "Upgrade variation (e.g., feet elevated)",
+      "Push final set effort & control",
+      "Add 1 book or pack load on splits",
+      "Extend isometric/hold time",
+      "Focus on strict squeezes & 0 bounce",
+      "Peak effort week (clean form)",
+      "Deload / consolidate & re-test"
+    ];
+
+    const CAL_START = "2026-12-19";
+    const CAL_END = "2028-12-31";
+    const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    function buildCalendarDays() {
+      const days = [];
+      let cur = new Date(2026, 11, 19); // Dec 19, 2026
+      const end = new Date(2028, 11, 31); // Dec 31, 2028
+      while (cur <= end) {
+        const y = cur.getFullYear();
+        const m = String(cur.getMonth() + 1).padStart(2, "0");
+        const d = String(cur.getDate()).padStart(2, "0");
+        days.push({
+          iso: `${y}-${m}-${d}`,
+          ym: `${y}-${m}`,
+          label: `${MONTH_NAMES[cur.getMonth()]} ${cur.getDate()}, ${y}`,
+          dow: cur.getDay(),
+          dowName: DAY_NAMES[cur.getDay()]
+        });
+        cur.setDate(cur.getDate() + 1);
+      }
+      return days;
+    }
+
+    const ALL_DAYS = buildCalendarDays();
+    const ALL_MONTHS = [...new Set(ALL_DAYS.map(d => d.ym))];
+
+    function getScheduleForDow(dow, mode) {
+      if (mode === "3day") {
+        if (dow === 1) return { label: "Push (Chest, Shoulders, Triceps)", work: true };
+        if (dow === 3) return { label: "Pull (Back, Biceps)", work: true };
+        if (dow === 5) return { label: "Legs & Abs", work: true };
+        return { label: "Rest / Light Walk / Cardio", work: false };
+      } else {
+        if (dow === 1) return { label: "Chest & Triceps", work: true };
+        if (dow === 2) return { label: "Back & Biceps", work: true };
+        if (dow === 3) return { label: "Legs", work: true };
+        if (dow === 4) return { label: "Shoulders & Abs", work: true };
+        if (dow === 5) return { label: "Arms Focus", work: true };
+        return { label: "Rest / Walk / Recovery", work: false };
+      }
+    }
+
+    let view = "3day";
+    let week = Number(localStorage.getItem("bropump_week") || "1");
+    let query = "";
+    let doneMap = JSON.parse(localStorage.getItem("bropump_done_v2") || "{}");
+    let notesMap = JSON.parse(localStorage.getItem("bropump_notes_v2") || "{}");
+    let calDone = JSON.parse(localStorage.getItem("bropump_cal_done") || "{}");
+    let calNotes = JSON.parse(localStorage.getItem("bropump_cal_notes") || "{}");
+    let calMode = localStorage.getItem("bropump_cal_mode") || "3day";
+    let calMonth = localStorage.getItem("bropump_cal_month") || "2026-12";
+    let calFilter = "";
+
+    function getTodayIso() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getSections() {
+      if (view === "category") {
+        return ["Chest", "Shoulders", "Back", "Legs", "Abs", "Arms"].map(cat => ({
+          title: cat,
+          meta: "Muscle Category",
+          items: Object.values(EXERCISES).filter(e => e.cat === cat).map(e => e.id)
+        }));
+      }
+      return SPLITS[view];
+    }
+
+    function renderWorkoutToolbar() {
+      const ta = document.getElementById("toolbarArea");
+      const weekOptions = Array.from({ length: 12 }, (_, i) => {
+        const w = i + 1;
+        return `<option value="${w}" ${w === week ? "selected" : ""}>Week ${w}</option>`;
+      }).join("");
+
+      ta.innerHTML = `
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label for="weekSelect" class="sub">Week:</label>
+            <select id="weekSelect" class="week-select">${weekOptions}</select>
+            <span class="progress-txt prog-focus">Focus: ${PROG_HINTS[week - 1]}</span>
+            <input id="searchInput" class="search-input" type="search" value="${query}" placeholder="Filter exercise or gear..." />
+          </div>
+          <div class="toolbar-group">
+            <span class="progress-txt" id="progressTxt">Completed: 0 / 0</span>
+            <button class="act" id="resetWeekChecks">Reset Week Checks</button>
+            <button class="act" id="exportBtn">Export JSON</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("weekSelect").addEventListener("change", (e) => {
+        week = Number(e.target.value);
+        localStorage.setItem("bropump_week", String(week));
+        render();
+      });
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        query = e.target.value.trim().toLowerCase();
+        renderWorkoutContent();
+      });
+      document.getElementById("resetWeekChecks").addEventListener("click", () => {
+        const prefix = `w${week}_`;
+        Object.keys(doneMap).forEach(k => { if (k.startsWith(prefix)) delete doneMap[k]; });
+        localStorage.setItem("bropump_done_v2", JSON.stringify(doneMap));
+        renderWorkoutContent();
+      });
+      document.getElementById("exportBtn").addEventListener("click", exportAllJson);
+    }
+
+    function renderCalendarToolbar() {
+      const ta = document.getElementById("toolbarArea");
+      const monthOptions = [
+        `<option value="ALL" ${calMonth === "ALL" ? "selected" : ""}>All Months (744 days)</option>`,
+        ...ALL_MONTHS.map(ym => {
+          const [y, m] = ym.split("-");
+          return `<option value="${ym}" ${calMonth === ym ? "selected" : ""}>${MONTH_NAMES[Number(m) - 1]} ${y}</option>`;
+        })
+      ].join("");
+
+      ta.innerHTML = `
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label for="calMonth" class="sub">Month:</label>
+            <select id="calMonth" class="month-select">${monthOptions}</select>
+            <label for="calMode" class="sub">Split:</label>
+            <select id="calMode" class="week-select">
+              <option value="3day" ${calMode === "3day" ? "selected" : ""}>3-Day Split</option>
+              <option value="5day" ${calMode === "5day" ? "selected" : ""}>5-Day Split</option>
+            </select>
+            <input id="calSearch" class="search-input" type="search" value="${calFilter}" placeholder="Filter date/day/note..." />
+          </div>
+          <div class="toolbar-group">
+            <button class="act primary" id="jumpTodayBtn">Today</button>
+            <button class="act" id="exportBtn">Export JSON</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("calMonth").addEventListener("change", (e) => {
+        calMonth = e.target.value;
+        localStorage.setItem("bropump_cal_month", calMonth);
+        renderCalendarContent();
+      });
+      document.getElementById("calMode").addEventListener("change", (e) => {
+        calMode = e.target.value;
+        localStorage.setItem("bropump_cal_mode", calMode);
+        renderCalendarContent();
+      });
+      document.getElementById("calSearch").addEventListener("input", (e) => {
+        calFilter = e.target.value.trim().toLowerCase();
+        renderCalendarContent();
+      });
+      document.getElementById("jumpTodayBtn").addEventListener("click", () => {
+        const today = getTodayIso();
+        const ym = today.slice(0, 7);
+        if (ALL_MONTHS.includes(ym)) {
+          calMonth = ym;
+          localStorage.setItem("bropump_cal_month", calMonth);
+          render();
+        }
+        setTimeout(() => {
+          const el = document.getElementById(`day-${today}`);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 60);
+      });
+      document.getElementById("exportBtn").addEventListener("click", exportAllJson);
+    }
+
+    function renderWorkoutContent() {
+      document.getElementById("weekPill").textContent = `Week ${week}`;
+      const sections = getSections();
+      const content = document.getElementById("content");
+      let total = 0, completed = 0;
+
+      content.innerHTML = sections.map((sec, sIdx) => {
+        const filteredIds = sec.items.filter(id => {
+          if (!query) return true;
+          const ex = EXERCISES[id];
+          return `${ex.name} ${ex.cat} ${ex.gear} ${ex.tempo}`.toLowerCase().includes(query);
+        });
+        if (!filteredIds.length) return "";
+
+        const rows = filteredIds.map((id, iIdx) => {
+          const ex = EXERCISES[id];
+          const doneKey = `w${week}_${view}_${sIdx}_${iIdx}_${id}`;
+          const noteKey = `note_${id}`;
+          const isDone = !!doneMap[doneKey];
+          const noteVal = notesMap[noteKey] || "";
+          total++;
+          if (isDone) completed++;
+          return `
+            <tr class="${isDone ? "done" : ""}">
+              <td><input type="checkbox" class="chk" data-key="${doneKey}" ${isDone ? "checked" : ""} /></td>
+              <td><strong>${ex.name}</strong></td>
+              <td><span class="badge">${ex.cat}</span></td>
+              <td>${ex.sets}</td>
+              <td>${ex.reps}</td>
+              <td>${ex.tempo}</td>
+              <td>${ex.gear}</td>
+              <td><input class="note-input" data-note="${noteKey}" value="${noteVal.replace(/"/g, "&quot;")}" placeholder="e.g. 2 books / 25 reps" /></td>
+            </tr>
+          `;
+        }).join("");
+
+        return `
+          <section class="day-card">
+            <div class="day-head">
+              <div class="day-title">${sec.title}</div>
+              <div class="day-meta">${sec.meta}</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Done</th><th>Exercise</th><th>Category</th><th>Sets</th><th>Reps / Effort</th><th>Tempo / Cue</th><th>Gear</th><th>Log / Load</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }).join("") || `<div class="day-card"><div class="day-head"><div class="day-title">No matching exercises</div></div></div>`;
+
+      const prog = document.getElementById("progressTxt");
+      if (prog) prog.textContent = `Week ${week} Done: ${completed} / ${total}`;
+
+      document.querySelectorAll(".chk").forEach(chk => {
+        chk.addEventListener("change", () => {
+          doneMap[chk.dataset.key] = chk.checked;
+          localStorage.setItem("bropump_done_v2", JSON.stringify(doneMap));
+          renderWorkoutContent();
+        });
+      });
+      document.querySelectorAll(".note-input").forEach(inp => {
+        inp.addEventListener("input", () => {
+          notesMap[inp.dataset.note] = inp.value;
+          localStorage.setItem("bropump_notes_v2", JSON.stringify(notesMap));
+        });
+      });
+    }
+
+    function renderCalendarContent() {
+      const todayIso = getTodayIso();
+      const totalDays = ALL_DAYS.length;
+      const doneTotal = ALL_DAYS.filter(d => !!calDone[d.iso]).length;
+
+      const list = ALL_DAYS.filter(d => {
+        if (calMonth !== "ALL" && d.ym !== calMonth) return false;
+        if (!calFilter) return true;
+        const sched = getScheduleForDow(d.dow, calMode);
+        const note = calNotes[d.iso] || "";
+        return `${d.iso} ${d.label} ${d.dowName} ${sched.label} ${note}`.toLowerCase().includes(calFilter);
+      });
+
+      const doneInView = list.filter(d => !!calDone[d.iso]).length;
+      const pct = totalDays ? Math.round((doneTotal / totalDays) * 100) : 0;
+
+      const rows = list.map(d => {
+        const isDone = !!calDone[d.iso];
+        const isToday = d.iso === todayIso;
+        const sched = getScheduleForDow(d.dow, calMode);
+        const noteVal = calNotes[d.iso] || "";
+        return `
+          <tr id="day-${d.iso}" class="${isDone ? "done" : ""} ${isToday ? "today-row" : ""}">
+            <td><input type="checkbox" class="cal-chk chk" data-iso="${d.iso}" ${isDone ? "checked" : ""} /></td>
+            <td><strong>${d.label}</strong>${isToday ? `<span class="badge today">TODAY</span>` : ""}</td>
+            <td>${d.dowName}</td>
+            <td><span class="badge ${sched.work ? "work" : "rest"}">${sched.label}</span></td>
+            <td><input class="note-input cal-note" data-iso="${d.iso}" value="${noteVal.replace(/"/g, "&quot;")}" placeholder="e.g. completed / ran 2km" /></td>
+          </tr>
+        `;
+      }).join("");
+
+      const monthTitle = calMonth === "ALL"
+        ? "All Days (Dec 19, 2026 – Dec 31, 2028)"
+        : `${MONTH_NAMES[Number(calMonth.split("-")[1]) - 1]} ${calMonth.split("-")[0]}`;
+
+      document.getElementById("content").innerHTML = `
+        <div class="cal-stats">
+          <div class="stat-box"><div class="stat-val">${doneTotal} / ${totalDays}</div><div class="stat-lbl">Total Days Checked (${pct}%)</div></div>
+          <div class="stat-box"><div class="stat-val">${doneInView} / ${list.length}</div><div class="stat-lbl">Shown View Checked</div></div>
+          <div class="stat-box"><div class="stat-val">${totalDays - doneTotal}</div><div class="stat-lbl">Days Remaining</div></div>
+        </div>
+        <section class="day-card">
+          <div class="day-head">
+            <div class="day-title">${monthTitle}</div>
+            <div class="day-meta">${calMode === "3day" ? "3-Day Beginner Split" : "5-Day Growth Split"} • ${list.length} days</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Done</th><th>Date</th><th>Day</th><th>Scheduled Plan</th><th>Daily Note</th>
+                </tr>
+              </thead>
+              <tbody>${rows || `<tr><td colspan="5" style="color:var(--muted)">No matching dates.</td></tr>`}</tbody>
+            </table>
+          </div>
+        </section>
+      `;
+
+      document.querySelectorAll(".cal-chk").forEach(chk => {
+        chk.addEventListener("change", () => {
+          const iso = chk.dataset.iso;
+          if (chk.checked) calDone[iso] = true;
+          else delete calDone[iso];
+          localStorage.setItem("bropump_cal_done", JSON.stringify(calDone));
+          renderCalendarContent();
+        });
+      });
+      document.querySelectorAll(".cal-note").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const iso = inp.dataset.iso;
+          calNotes[iso] = inp.value;
+          localStorage.setItem("bropump_cal_notes", JSON.stringify(calNotes));
+        });
+      });
+    }
+
+    function exportAllJson() {
+      const payload = { week, doneMap, notesMap, calMode, calDone, calNotes };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `bropump-backup-${getTodayIso()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function render() {
+      if (view === "calendar") {
+        renderCalendarToolbar();
+        renderCalendarContent();
+      } else {
+        renderWorkoutToolbar();
+        renderWorkoutContent();
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        view = btn.dataset.view;
+        render();
+      });
+    });
+
+    // Rest Timer with optional beep
+    let baseSec = 60, remSec = 60, interval = null;
+    const clockEl = document.getElementById("clock");
+    const toggleBtn = document.getElementById("toggleTimer");
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = 880; gain.gain.value = 0.12;
+        osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, 260);
+      } catch (_) {}
+    }
+
+    function updateClock() {
+      const m = String(Math.floor(remSec / 60)).padStart(2, "0");
+      const s = String(remSec % 60).padStart(2, "0");
+      clockEl.textContent = `${m}:${s}`;
+    }
+
+    document.querySelectorAll("[data-sec]").forEach(b => {
+      b.addEventListener("click", () => {
+        clearInterval(interval); interval = null; toggleBtn.textContent = "Start";
+        baseSec = Number(b.dataset.sec); remSec = baseSec; updateClock();
+      });
+    });
+
+    toggleBtn.addEventListener("click", () => {
+      if (interval) {
+        clearInterval(interval); interval = null; toggleBtn.textContent = "Start";
+      } else {
+        toggleBtn.textContent = "Pause";
+        interval = setInterval(() => {
+          if (remSec > 0) { remSec--; updateClock(); }
+          else {
+            clearInterval(interval); interval = null; toggleBtn.textContent = "Start";
+            playBeep();
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById("resetTimer").addEventListener("click", () => {
+      clearInterval(interval); interval = null; toggleBtn.textContent = "Start";
+      remSec = baseSec; updateClock();
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    render();
+    updateClock();
+  </script>
+</body>
+</html>

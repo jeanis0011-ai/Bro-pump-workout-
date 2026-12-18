@@ -1,0 +1,19 @@
+{
+  "name": "Bro Pump Home Blueprint",
+  "short_name": "BroPump",
+  "description": "12-Week No-Equipment Home Workout Blueprint with 3-Day & 5-Day splits, tables, rep/effort guides, rest timer, and daily calendar checklist (Dec 2026–Dec 2028).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#10b981",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
