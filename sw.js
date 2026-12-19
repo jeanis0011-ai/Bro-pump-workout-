@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bropump-v3';
+const CACHE_NAME = 'bropump-v4';
 const ASSETS = [
   './',
   './index.html',

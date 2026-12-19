@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Bro Pump Home Blueprint v3</title>
+  <title>Bro Pump Home Blueprint v4</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#10b981" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -18,7 +18,8 @@
       --muted: #94a3b8;
       --accent: #10b981;
       --accent-soft: rgba(16, 185, 129, 0.14);
-      --warn: #f59e0b;
+      --rest: #38bdf8;
+      --rest-soft: rgba(56, 189, 248, 0.14);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -26,7 +27,7 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 128px;
+      padding-bottom: 164px;
     }
     header {
       position: sticky; top: 0; z-index: 20;
@@ -36,7 +37,7 @@
       padding: 14px 16px;
     }
     .header-row {
-      max-width: 1080px; margin: 0 auto;
+      max-width: 1160px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     h1 { margin: 0; font-size: 1.15rem; }
@@ -47,7 +48,7 @@
       border: 1px solid rgba(16, 185, 129, 0.35);
       padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
     }
-    main { max-width: 1080px; margin: 0 auto; padding: 16px; }
+    main { max-width: 1160px; margin: 0 auto; padding: 16px; }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .tab {
       background: var(--card); color: var(--muted); border: 1px solid var(--border);
@@ -60,10 +61,11 @@
       padding: 10px 12px; border-radius: 12px;
     }
     .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .week-select, .search-input, .month-select {
+    .week-select, .search-input, .month-select, .time-input {
       background: var(--card-2); color: var(--text); border: 1px solid var(--border);
       padding: 7px 10px; border-radius: 8px; font-size: 0.84rem;
     }
+    .time-input { width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
     .search-input { min-width: 170px; }
     .grid-rules {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
@@ -85,14 +87,14 @@
     .day-title { font-weight: 700; font-size: 1rem; }
     .day-meta { color: var(--muted); font-size: 0.82rem; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 700px; }
+    table { width: 100%; border-collapse: collapse; min-width: 920px; }
     th, td {
       text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border);
-      font-size: 0.84rem; vertical-align: middle;
+      font-size: 0.83rem; vertical-align: top;
     }
-    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
     tr:last-child td { border-bottom: none; }
-    tr.done { opacity: 0.6; background: rgba(16, 185, 129, 0.04); }
+    tr.done { opacity: 0.65; background: rgba(16, 185, 129, 0.04); }
     tr.today-row { background: rgba(16, 185, 129, 0.1); }
     .chk { width: 19px; height: 19px; accent-color: var(--accent); cursor: pointer; }
     .badge {
@@ -103,8 +105,34 @@
     .badge.rest { background: rgba(148, 163, 184, 0.12); color: #94a3b8; }
     .badge.today { background: #10b981; color: #052e16; font-weight: 700; margin-left: 6px; }
     .note-input {
-      width: 170px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 6px 8px; font-size: 0.8rem;
+      width: 140px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 7px; font-size: 0.8rem;
+    }
+    .ex-timer-box {
+      display: flex; flex-direction: column; gap: 6px; min-width: 225px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px;
+    }
+    .ex-timer-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .ex-mode-pill {
+      font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .ex-mode-pill.workout { background: var(--accent-soft); color: #34d399; }
+    .ex-mode-pill.rest { background: var(--rest-soft); color: var(--rest); }
+    .ex-clock { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1.05rem; }
+    .ex-controls, .ex-set-row {
+      display: flex; gap: 4px; flex-wrap: wrap; align-items: center;
+    }
+    .ex-btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      padding: 4px 7px; border-radius: 6px; font-size: 0.73rem; font-weight: 600; cursor: pointer;
+    }
+    .ex-btn.go { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .ex-mini-inp {
+      width: 44px; background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 3px 4px; font-size: 0.73rem; text-align: center;
     }
     .cal-stats {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
@@ -117,44 +145,53 @@
     .stat-lbl { font-size: 0.78rem; color: var(--muted); }
     .timer-bar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.97); backdrop-filter: blur(12px);
       border-top: 1px solid var(--border); padding: 10px 16px;
     }
     .timer-inner {
-      max-width: 1080px; margin: 0 auto;
+      max-width: 1160px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     .clock { font-variant-numeric: tabular-nums; font-size: 1.35rem; font-weight: 800; color: #34d399; }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .clock.rest-mode { color: var(--rest); }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     button.act {
       background: var(--card-2); color: var(--text); border: 1px solid var(--border);
-      padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 0.82rem; cursor: pointer;
+      padding: 7px 11px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer;
     }
     button.act.primary { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    .toast {
+      position: fixed; top: 76px; right: 16px; z-index: 50;
+      background: #052e16; color: #a7f3d0; border: 1px solid #10b981;
+      padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45); display: none;
+    }
     .progress-txt { font-size: 0.84rem; color: var(--muted); }
     .prog-focus { color: #34d399; font-weight: 600; }
   </style>
 </head>
 <body>
+  <div class="toast" id="toast">Workout complete — 1:00 rest timer started!</div>
+
   <header>
     <div class="header-row">
       <div>
-        <h1>Bro Pump Home Blueprint v3</h1>
-        <div class="sub">12-Week Blueprint + Daily Calendar Checklist (Dec 19, 2026 – Dec 31, 2028)</div>
+        <h1>Bro Pump Home Blueprint v4</h1>
+        <div class="sub">Per-Exercise Workout &amp; Rest Timers • Voice Alert + Auto 1m Rest • 2026–2028 Calendar</div>
       </div>
       <div class="header-badges">
         <div class="pill" id="weekPill">Week 1</div>
-        <div class="pill">60–90s Rest</div>
+        <div class="pill" id="soundStatus">Voice + Beep ON</div>
       </div>
     </div>
   </header>
 
   <main>
     <div class="grid-rules">
-      <div class="rule"><b>Sets &amp; Frequency</b><span>3–4 sets per exercise. 3-day beginner (Mon/Wed/Fri) or 5-day growth (Mon–Fri).</span></div>
-      <div class="rule"><b>Effort / Reps</b><span>Early sets: 1–2 RIR (close to failure). Final set: true failure (effort over fixed count).</span></div>
-      <div class="rule"><b>Weekly Progression</b><span>Change ONE variable each week: books, tempo, reps, rest, or harder variation.</span></div>
-      <div class="rule"><b>Calendar Range</b><span>Every day logged from Dec 19, 2026 through Dec 31, 2028 (saved locally).</span></div>
+      <div class="rule"><b>Exercise Timers</b><span>Each row has Workout &amp; Rest timers, custom MM:SS inputs, and Reset.</span></div>
+      <div class="rule"><b>Auto 1-Min Rest</b><span>When any workout timer finishes, it speaks "Workout complete" &amp; starts 1:00 rest.</span></div>
+      <div class="rule"><b>Effort / Reps</b><span>Early sets: 1–2 RIR. Final set: true failure (effort over fixed count).</span></div>
+      <div class="rule"><b>Calendar Range</b><span>Every day logged from Dec 19, 2026 through Dec 31, 2028.</span></div>
     </div>
 
     <div class="tabs">
@@ -171,35 +208,41 @@
   <div class="timer-bar">
     <div class="timer-inner">
       <div>
-        <div class="sub">Rest Timer</div>
+        <div class="sub" id="globalTimerLabel">Global Timer (Workout)</div>
         <div class="clock" id="clock">01:00</div>
       </div>
       <div class="btn-row">
-        <button class="act" data-sec="60">60s</button>
-        <button class="act" data-sec="90">90s</button>
-        <button class="act primary" id="toggleTimer">Start</button>
-        <button class="act" id="resetTimer">Reset</button>
+        <input id="gMin" class="time-input" type="number" min="0" max="99" value="1" title="Minutes" />
+        <span class="sub">:</span>
+        <input id="gSec" class="time-input" type="number" min="0" max="59" value="0" title="Seconds" />
+        <button class="act" id="setGlobalBtn">Set</button>
+        <button class="act" data-gmode="workout" data-gsec="45">45s Work</button>
+        <button class="act" data-gmode="rest" data-gsec="60">60s Rest</button>
+        <button class="act" data-gmode="rest" data-gsec="90">90s Rest</button>
+        <button class="act primary" id="toggleGlobal">Start</button>
+        <button class="act" id="resetGlobal">Reset</button>
+        <button class="act" id="testVoiceBtn">Test Sound</button>
       </div>
     </div>
   </div>
 
   <script>
     const EXERCISES = {
-      deficitPush: { id: "deficitPush", cat: "Chest", name: "Deficit Push-Up", sets: "3–4 sets", reps: "Effort (1–2 RIR; last to failure)", tempo: "2s down, 1s pause, controlled up", gear: "Books or sturdy chairs" },
-      tempoPush: { id: "tempoPush", cat: "Chest", name: "Slow Tempo Push-Up", sets: "3–4 sets", reps: "Effort (~10+ burn; last to failure)", tempo: "4s down, 1s pause, 2s up", gear: "Floor (+ backpack if easy)" },
-      backpackPress: { id: "backpackPress", cat: "Chest", name: "Backpack Plate Press", sets: "3–4 sets", reps: "Effort (1s squeeze at top)", tempo: "Controlled press + 1s hold", gear: "Loaded backpack" },
-      pikePush: { id: "pikePush", cat: "Shoulders", name: "Pike Push-Up", sets: "3–4 sets", reps: "Effort (last to failure)", tempo: "2–3s down, 1s pause, up", gear: "Floor (feet on chair if easy)" },
-      lateralRaise: { id: "lateralRaise", cat: "Shoulders", name: "Water Bottle Lateral Raise", sets: "3–4 sets", reps: "20–40 slow reps (last past failure)", tempo: "Slow raise, 1s hold, slow lower", gear: "2 heavy water bottles" },
-      backpackRow: { id: "backpackRow", cat: "Back", name: "Backpack Row", sets: "3–4 sets", reps: "Effort (last to failure)", tempo: "Pull + squeeze shoulder blades", gear: "Backpack + heavy books" },
-      snowAngels: { id: "snowAngels", cat: "Back", name: "Reverse Snow Angels", sets: "3–4 sets", reps: "Slow reps to true failure", tempo: "Slow sweep overhead & back", gear: "Floor" },
-      splitSquat: { id: "splitSquat", cat: "Legs", name: "Bulgarian Split Squat", sets: "3–4 sets / leg", reps: "Effort per leg (last to failure)", tempo: "2s down, no pause, drive up", gear: "Chair/couch (+ pack/bottles)" },
-      tempoSquat: { id: "tempoSquat", cat: "Legs", name: "Tempo Squat", sets: "3–4 sets", reps: "Effort (~15+ burn; last to failure)", tempo: "4s down, 2s pause, 2s up", gear: "Bodyweight" },
-      wallSit: { id: "wallSit", cat: "Legs", name: "Wall Sit", sets: "3–4 sets", reps: "Hold to true failure (~45–90s+)", tempo: "Isometric thighs parallel", gear: "Wall" },
-      hollowHold: { id: "hollowHold", cat: "Abs", name: "Hollow Body Hold", sets: "3–4 sets", reps: "Hold to failure", tempo: "Lower back flat, braced", gear: "Floor" },
-      reverseCrunch: { id: "reverseCrunch", cat: "Abs", name: "Reverse Crunch", sets: "3–4 sets", reps: "Effort (last to failure)", tempo: "Curl pelvis up, slow lower", gear: "Floor" },
-      backpackCurl: { id: "backpackCurl", cat: "Arms", name: "Backpack Curl", sets: "3–4 sets", reps: "Effort (last to failure)", tempo: "Slow lower, hard top squeeze", gear: "Loaded backpack" },
-      tricepExt: { id: "tricepExt", cat: "Arms", name: "Overhead Backpack Triceps Ext.", sets: "3–4 sets", reps: "Effort (last to failure)", tempo: "Slow stretch down, extend", gear: "Backpack by 1 strap" },
-      bottleFinisher: { id: "bottleFinisher", cat: "Arms", name: "Water Bottle Curl Finisher", sets: "1 brutal set", reps: "Max reps to failure (pump)", tempo: "Fast full-ROM curls", gear: "2 heavy water bottles" }
+      deficitPush: { id: "deficitPush", cat: "Chest", name: "Deficit Push-Up", sets: "3–4 sets", reps: "Effort (1–2 RIR; last to failure)", tempo: "2s down, 1s pause, controlled up", gear: "Books or sturdy chairs", defWork: 45, defRest: 60 },
+      tempoPush: { id: "tempoPush", cat: "Chest", name: "Slow Tempo Push-Up", sets: "3–4 sets", reps: "Effort (~10+ burn; last to failure)", tempo: "4s down, 1s pause, 2s up", gear: "Floor (+ backpack if easy)", defWork: 60, defRest: 75 },
+      backpackPress: { id: "backpackPress", cat: "Chest", name: "Backpack Plate Press", sets: "3–4 sets", reps: "Effort (1s squeeze at top)", tempo: "Controlled press + 1s hold", gear: "Loaded backpack", defWork: 45, defRest: 60 },
+      pikePush: { id: "pikePush", cat: "Shoulders", name: "Pike Push-Up", sets: "3–4 sets", reps: "Effort (last to failure)", tempo: "2–3s down, 1s pause, up", gear: "Floor (feet on chair if easy)", defWork: 45, defRest: 75 },
+      lateralRaise: { id: "lateralRaise", cat: "Shoulders", name: "Water Bottle Lateral Raise", sets: "3–4 sets", reps: "20–40 slow reps (last past failure)", tempo: "Slow raise, 1s hold, slow lower", gear: "2 heavy water bottles", defWork: 60, defRest: 60 },
+      backpackRow: { id: "backpackRow", cat: "Back", name: "Backpack Row", sets: "3–4 sets", reps: "Effort (last to failure)", tempo: "Pull + squeeze shoulder blades", gear: "Backpack + heavy books", defWork: 45, defRest: 75 },
+      snowAngels: { id: "snowAngels", cat: "Back", name: "Reverse Snow Angels", sets: "3–4 sets", reps: "Slow reps to true failure", tempo: "Slow sweep overhead & back", gear: "Floor", defWork: 45, defRest: 60 },
+      splitSquat: { id: "splitSquat", cat: "Legs", name: "Bulgarian Split Squat", sets: "3–4 sets / leg", reps: "Effort per leg (last to failure)", tempo: "2s down, no pause, drive up", gear: "Chair/couch (+ pack/bottles)", defWork: 60, defRest: 90 },
+      tempoSquat: { id: "tempoSquat", cat: "Legs", name: "Tempo Squat", sets: "3–4 sets", reps: "Effort (~15+ burn; last to failure)", tempo: "4s down, 2s pause, 2s up", gear: "Bodyweight", defWork: 60, defRest: 75 },
+      wallSit: { id: "wallSit", cat: "Legs", name: "Wall Sit", sets: "3–4 sets", reps: "Hold to true failure (~45–90s+)", tempo: "Isometric thighs parallel", gear: "Wall", defWork: 60, defRest: 90 },
+      hollowHold: { id: "hollowHold", cat: "Abs", name: "Hollow Body Hold", sets: "3–4 sets", reps: "Hold to failure", tempo: "Lower back flat, braced", gear: "Floor", defWork: 45, defRest: 60 },
+      reverseCrunch: { id: "reverseCrunch", cat: "Abs", name: "Reverse Crunch", sets: "3–4 sets", reps: "Effort (last to failure)", tempo: "Curl pelvis up, slow lower", gear: "Floor", defWork: 45, defRest: 60 },
+      backpackCurl: { id: "backpackCurl", cat: "Arms", name: "Backpack Curl", sets: "3–4 sets", reps: "Effort (last to failure)", tempo: "Slow lower, hard top squeeze", gear: "Loaded backpack", defWork: 45, defRest: 60 },
+      tricepExt: { id: "tricepExt", cat: "Arms", name: "Overhead Backpack Triceps Ext.", sets: "3–4 sets", reps: "Effort (last to failure)", tempo: "Slow stretch down, extend", gear: "Backpack by 1 strap", defWork: 45, defRest: 60 },
+      bottleFinisher: { id: "bottleFinisher", cat: "Arms", name: "Water Bottle Curl Finisher", sets: "1 brutal set", reps: "Max reps to failure (pump)", tempo: "Fast full-ROM curls", gear: "2 heavy water bottles", defWork: 45, defRest: 60 }
     };
 
     const SPLITS = {
@@ -232,15 +275,13 @@
       "Deload / consolidate & re-test"
     ];
 
-    const CAL_START = "2026-12-19";
-    const CAL_END = "2028-12-31";
     const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
     function buildCalendarDays() {
       const days = [];
-      let cur = new Date(2026, 11, 19); // Dec 19, 2026
-      const end = new Date(2028, 11, 31); // Dec 31, 2028
+      let cur = new Date(2026, 11, 19);
+      const end = new Date(2028, 11, 31);
       while (cur <= end) {
         const y = cur.getFullYear();
         const m = String(cur.getMonth() + 1).padStart(2, "0");
@@ -266,16 +307,215 @@
         if (dow === 3) return { label: "Pull (Back, Biceps)", work: true };
         if (dow === 5) return { label: "Legs & Abs", work: true };
         return { label: "Rest / Light Walk / Cardio", work: false };
-      } else {
-        if (dow === 1) return { label: "Chest & Triceps", work: true };
-        if (dow === 2) return { label: "Back & Biceps", work: true };
-        if (dow === 3) return { label: "Legs", work: true };
-        if (dow === 4) return { label: "Shoulders & Abs", work: true };
-        if (dow === 5) return { label: "Arms Focus", work: true };
-        return { label: "Rest / Walk / Recovery", work: false };
       }
+      if (dow === 1) return { label: "Chest & Triceps", work: true };
+      if (dow === 2) return { label: "Back & Biceps", work: true };
+      if (dow === 3) return { label: "Legs", work: true };
+      if (dow === 4) return { label: "Shoulders & Abs", work: true };
+      if (dow === 5) return { label: "Arms Focus", work: true };
+      return { label: "Rest / Walk / Recovery", work: false };
     }
 
+    // Sound + Voice Alert
+    let audioCtx = null;
+    function playBeep(freq = 880, durationMs = 260) {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.frequency.value = freq;
+        gain.gain.value = 0.14;
+        osc.start();
+        setTimeout(() => { osc.stop(); }, durationMs);
+      } catch (_) {}
+    }
+
+    function speakText(text) {
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.rate = 1.0;
+          utter.pitch = 1.0;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(showToast._tm);
+      showToast._tm = setTimeout(() => { t.style.display = "none"; }, 4200);
+    }
+
+    function announceWorkoutCompleteAndStartRest(onRestTick, onRestDone, onStateChange) {
+      playBeep(920, 220);
+      setTimeout(() => playBeep(1180, 320), 250);
+      speakText("Workout complete");
+      showToast("Workout complete — 1 minute rest timer started!");
+      // Automatically start 1-minute (60s) rest timer
+      startGlobalRest(60, onRestTick, onRestDone, onStateChange);
+    }
+
+    // Per-Exercise Timer State
+    const exTimers = {};
+    function getExTimer(id) {
+      if (!exTimers[id]) {
+        const ex = EXERCISES[id];
+        exTimers[id] = {
+          mode: "workout", // 'workout' | 'rest'
+          workSec: ex.defWork,
+          restSec: ex.defRest,
+          rem: ex.defWork,
+          running: false,
+          interval: null
+        };
+      }
+      return exTimers[id];
+    }
+
+    function fmtClock(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function updateExClockDom(id) {
+      const st = getExTimer(id);
+      const clockEl = document.getElementById(`ex-clock-${id}`);
+      const pillEl = document.getElementById(`ex-pill-${id}`);
+      const btnEl = document.getElementById(`ex-toggle-${id}`);
+      if (clockEl) clockEl.textContent = fmtClock(st.rem);
+      if (pillEl) {
+        pillEl.textContent = st.mode === "workout" ? "WORKOUT" : "REST";
+        pillEl.className = `ex-mode-pill ${st.mode}`;
+      }
+      if (btnEl) btnEl.textContent = st.running ? "Pause" : "Start";
+    }
+
+    function toggleExTimer(id) {
+      const st = getExTimer(id);
+      if (st.running) {
+        clearInterval(st.interval); st.interval = null; st.running = false;
+        updateExClockDom(id);
+        return;
+      }
+      st.running = true;
+      updateExClockDom(id);
+      st.interval = setInterval(() => {
+        if (st.rem > 0) {
+          st.rem--;
+          updateExClockDom(id);
+        } else {
+          clearInterval(st.interval); st.interval = null; st.running = false;
+          if (st.mode === "workout") {
+            // Switch this exercise to its rest timer AND announce + auto-start 1-min global rest
+            st.mode = "rest";
+            st.rem = st.restSec;
+            updateExClockDom(id);
+            announceWorkoutCompleteAndStartRest();
+          } else {
+            playBeep(660, 300);
+            speakText("Rest complete");
+            showToast("Rest complete — ready for next set!");
+            st.mode = "workout";
+            st.rem = st.workSec;
+            updateExClockDom(id);
+          }
+        }
+      }, 1000);
+    }
+
+    function resetExTimer(id) {
+      const st = getExTimer(id);
+      clearInterval(st.interval); st.interval = null; st.running = false;
+      st.mode = "workout";
+      st.rem = st.workSec;
+      updateExClockDom(id);
+    }
+
+    function setExCustomTimes(id) {
+      const wMin = Number(document.getElementById(`ex-wmin-${id}`)?.value || 0);
+      const wSec = Number(document.getElementById(`ex-wsec-${id}`)?.value || 0);
+      const rSec = Number(document.getElementById(`ex-rsec-${id}`)?.value || 60);
+      const st = getExTimer(id);
+      clearInterval(st.interval); st.interval = null; st.running = false;
+      st.workSec = Math.max(1, wMin * 60 + wSec);
+      st.restSec = Math.max(1, rSec);
+      st.mode = "workout";
+      st.rem = st.workSec;
+      updateExClockDom(id);
+      showToast(`Updated ${EXERCISES[id].name} timer`);
+    }
+
+    // Global Timer State
+    let gMode = "workout";
+    let gBase = 60;
+    let gRem = 60;
+    let gInterval = null;
+
+    function updateGlobalDom() {
+      const clock = document.getElementById("clock");
+      const label = document.getElementById("globalTimerLabel");
+      const btn = document.getElementById("toggleGlobal");
+      clock.textContent = fmtClock(gRem);
+      clock.className = `clock ${gMode === "rest" ? "rest-mode" : ""}`;
+      label.textContent = gMode === "rest" ? "Global Timer (Rest)" : "Global Timer (Workout)";
+      btn.textContent = gInterval ? "Pause" : "Start";
+    }
+
+    function startGlobalRest(seconds) {
+      clearInterval(gInterval);
+      gMode = "rest";
+      gBase = seconds;
+      gRem = seconds;
+      updateGlobalDom();
+      gInterval = setInterval(() => {
+        if (gRem > 0) {
+          gRem--;
+          updateGlobalDom();
+        } else {
+          clearInterval(gInterval); gInterval = null;
+          playBeep(660, 320);
+          speakText("Rest complete");
+          showToast("1 minute rest complete!");
+          gMode = "workout";
+          gRem = gBase;
+          updateGlobalDom();
+        }
+      }, 1000);
+    }
+
+    function toggleGlobalTimer() {
+      if (gInterval) {
+        clearInterval(gInterval); gInterval = null;
+        updateGlobalDom();
+        return;
+      }
+      gInterval = setInterval(() => {
+        if (gRem > 0) {
+          gRem--;
+          updateGlobalDom();
+        } else {
+          clearInterval(gInterval); gInterval = null;
+          if (gMode === "workout") {
+            announceWorkoutCompleteAndStartRest();
+          } else {
+            playBeep(660, 320);
+            speakText("Rest complete");
+            showToast("Rest complete!");
+            gMode = "workout";
+            gRem = gBase;
+            updateGlobalDom();
+          }
+        }
+      }, 1000);
+      updateGlobalDom();
+    }
+
+    // App State
     let view = "3day";
     let week = Number(localStorage.getItem("bropump_week") || "1");
     let query = "";
@@ -422,21 +662,43 @@
 
         const rows = filteredIds.map((id, iIdx) => {
           const ex = EXERCISES[id];
+          const st = getExTimer(id);
           const doneKey = `w${week}_${view}_${sIdx}_${iIdx}_${id}`;
           const noteKey = `note_${id}`;
           const isDone = !!doneMap[doneKey];
           const noteVal = notesMap[noteKey] || "";
           total++;
           if (isDone) completed++;
+
+          const wMin = Math.floor(st.workSec / 60);
+          const wSec = st.workSec % 60;
+
           return `
             <tr class="${isDone ? "done" : ""}">
               <td><input type="checkbox" class="chk" data-key="${doneKey}" ${isDone ? "checked" : ""} /></td>
-              <td><strong>${ex.name}</strong></td>
+              <td><strong>${ex.name}</strong><div class="sub">${ex.gear}</div></td>
               <td><span class="badge">${ex.cat}</span></td>
-              <td>${ex.sets}</td>
-              <td>${ex.reps}</td>
-              <td>${ex.tempo}</td>
-              <td>${ex.gear}</td>
+              <td>${ex.sets}<div class="sub">${ex.reps}</div></td>
+              <td>
+                <div class="ex-timer-box">
+                  <div class="ex-timer-top">
+                    <span id="ex-pill-${id}" class="ex-mode-pill ${st.mode}">${st.mode === "workout" ? "WORKOUT" : "REST"}</span>
+                    <span id="ex-clock-${id}" class="ex-clock">${fmtClock(st.rem)}</span>
+                  </div>
+                  <div class="ex-controls">
+                    <button class="ex-btn go" id="ex-toggle-${id}" onclick="toggleExTimer('${id}')">${st.running ? "Pause" : "Start"}</button>
+                    <button class="ex-btn" onclick="resetExTimer('${id}')">Reset</button>
+                  </div>
+                  <div class="ex-set-row">
+                    <span class="sub">W:</span>
+                    <input id="ex-wmin-${id}" class="ex-mini-inp" type="number" min="0" max="99" value="${wMin}" title="Work min" />
+                    <input id="ex-wsec-${id}" class="ex-mini-inp" type="number" min="0" max="59" value="${wSec}" title="Work sec" />
+                    <span class="sub">R:</span>
+                    <input id="ex-rsec-${id}" class="ex-mini-inp" type="number" min="5" max="600" value="${st.restSec}" title="Rest sec" />
+                    <button class="ex-btn" onclick="setExCustomTimes('${id}')">Set</button>
+                  </div>
+                </div>
+              </td>
               <td><input class="note-input" data-note="${noteKey}" value="${noteVal.replace(/"/g, "&quot;")}" placeholder="e.g. 2 books / 25 reps" /></td>
             </tr>
           `;
@@ -452,7 +714,7 @@
               <table>
                 <thead>
                   <tr>
-                    <th>Done</th><th>Exercise</th><th>Category</th><th>Sets</th><th>Reps / Effort</th><th>Tempo / Cue</th><th>Gear</th><th>Log / Load</th>
+                    <th>Done</th><th>Exercise</th><th>Category</th><th>Sets / Effort</th><th>Workout &amp; Rest Timer</th><th>Log / Load</th>
                   </tr>
                 </thead>
                 <tbody>${rows}</tbody>
@@ -588,53 +850,39 @@
       });
     });
 
-    // Rest Timer with optional beep
-    let baseSec = 60, remSec = 60, interval = null;
-    const clockEl = document.getElementById("clock");
-    const toggleBtn = document.getElementById("toggleTimer");
+    // Global timer controls
+    document.getElementById("setGlobalBtn").addEventListener("click", () => {
+      const m = Math.max(0, Number(document.getElementById("gMin").value || 0));
+      const s = Math.max(0, Math.min(59, Number(document.getElementById("gSec").value || 0)));
+      clearInterval(gInterval); gInterval = null;
+      gBase = Math.max(1, m * 60 + s);
+      gRem = gBase;
+      updateGlobalDom();
+    });
 
-    function playBeep() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.frequency.value = 880; gain.gain.value = 0.12;
-        osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, 260);
-      } catch (_) {}
-    }
-
-    function updateClock() {
-      const m = String(Math.floor(remSec / 60)).padStart(2, "0");
-      const s = String(remSec % 60).padStart(2, "0");
-      clockEl.textContent = `${m}:${s}`;
-    }
-
-    document.querySelectorAll("[data-sec]").forEach(b => {
-      b.addEventListener("click", () => {
-        clearInterval(interval); interval = null; toggleBtn.textContent = "Start";
-        baseSec = Number(b.dataset.sec); remSec = baseSec; updateClock();
+    document.querySelectorAll("[data-gsec]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        clearInterval(gInterval); gInterval = null;
+        gMode = btn.dataset.gmode || "workout";
+        gBase = Number(btn.dataset.gsec);
+        gRem = gBase;
+        document.getElementById("gMin").value = Math.floor(gBase / 60);
+        document.getElementById("gSec").value = gBase % 60;
+        updateGlobalDom();
       });
     });
 
-    toggleBtn.addEventListener("click", () => {
-      if (interval) {
-        clearInterval(interval); interval = null; toggleBtn.textContent = "Start";
-      } else {
-        toggleBtn.textContent = "Pause";
-        interval = setInterval(() => {
-          if (remSec > 0) { remSec--; updateClock(); }
-          else {
-            clearInterval(interval); interval = null; toggleBtn.textContent = "Start";
-            playBeep();
-          }
-        }, 1000);
-      }
+    document.getElementById("toggleGlobal").addEventListener("click", toggleGlobalTimer);
+    document.getElementById("resetGlobal").addEventListener("click", () => {
+      clearInterval(gInterval); gInterval = null;
+      gMode = "workout";
+      gRem = gBase;
+      updateGlobalDom();
     });
 
-    document.getElementById("resetTimer").addEventListener("click", () => {
-      clearInterval(interval); interval = null; toggleBtn.textContent = "Start";
-      remSec = baseSec; updateClock();
+    document.getElementById("testVoiceBtn").addEventListener("click", () => {
+      playBeep(920, 200);
+      speakText("Workout complete");
     });
 
     if ("serviceWorker" in navigator) {
@@ -642,7 +890,7 @@
     }
 
     render();
-    updateClock();
+    updateGlobalDom();
   </script>
 </body>
 </html>
